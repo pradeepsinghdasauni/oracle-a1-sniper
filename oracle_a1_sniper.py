@@ -281,14 +281,22 @@ def discover_image(compute, compartment_id):
         sort_by="TIMECREATED",
         sort_order="DESC",
     ).data
+    # Prefer the Minimal ARM build; Mumbai currently returns only the
+    # regular Canonical Ubuntu 24.04 aarch64 images, so fall back to
+    # the latest of those (same OS/version/arch, still Always Free).
     for image in images:
         name = image.display_name or ""
         if all(token in name for token in IMAGE_NAME_MUST_CONTAIN):
             log(f"Image: {name}")
             return image.id
+    for image in images:
+        name = image.display_name or ""
+        if "aarch64" in name:
+            log(f"Image (Minimal not offered, using regular): {name}")
+            return image.id
     names = [i.display_name for i in images]
     raise RuntimeError(
-        f"No {IMAGE_OS} {IMAGE_OS_VERSION} Minimal aarch64 image found "
+        f"No {IMAGE_OS} {IMAGE_OS_VERSION} aarch64 image found "
         f"for shape {SHAPE}. Images returned: {names}"
     )
 
