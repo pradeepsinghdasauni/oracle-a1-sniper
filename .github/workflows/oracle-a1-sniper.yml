@@ -21,6 +21,7 @@ concurrency:
 
 permissions:
   contents: read
+  issues: write
 
 jobs:
   snipe:
@@ -59,3 +60,24 @@ jobs:
           else
             python oracle_a1_sniper.py
           fi
+      # Success notification without SMTP secrets: the script writes
+      # INSTANCE_CREATED.txt only when linux-vm is RUNNING. Open one
+      # issue mentioning the owner so GitHub emails him. The public IP
+      # is deliberately not posted (this repo is public); it is in the
+      # run log and the Oracle console. Deduped by title so later
+      # no-op runs never open a second issue.
+      - name: Notify on success (GitHub issue)
+        if: hashFiles('INSTANCE_CREATED.txt') != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          existing=$(gh issue list --repo "$GITHUB_REPOSITORY" --state all \
+            --search '"Oracle A1 created: linux-vm is RUNNING" in:title' \
+            --json number --jq 'length')
+          if [ "$existing" -gt 0 ]; then
+            echo "Success issue already exists; not opening another."
+            exit 0
+          fi
+          gh issue create --repo "$GITHUB_REPOSITORY" \
+            --title "Oracle A1 created: linux-vm is RUNNING" \
+            --body "@pradeepsinghdasauni Your Oracle Always Free A1 instance linux-vm is RUNNING in Mumbai (ap-mumbai-1). The public IP is in the Actions run log and the Oracle console; it is not posted here because this repo is public. Run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID Next steps: SSH in from your MacBook terminal, then disable this workflow (Actions > Oracle A1 Sniper > ... > Disable workflow)."
