@@ -1,0 +1,61 @@
+name: Oracle A1 Sniper
+
+# Every 15 minutes, plus manual runs. Each run retries inside a
+# ~13-minute window (one attempt roughly every 90s), so coverage is
+# near-continuous without hammering Oracle. GitHub schedules can start
+# a few minutes late at busy times; that is expected and harmless.
+"on":
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Dry run only (validate secrets/format, no Oracle launch)"
+        type: boolean
+        default: false
+
+# Never let two sniper runs overlap.
+concurrency:
+  group: oracle-a1-sniper
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  snipe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Check out repo
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install OCI SDK
+        run: pip install -r requirements.txt
+
+      - name: Try to create linux-vm (Always Free A1, Mumbai)
+        env:
+          OCI_USER_OCID: ${{ secrets.OCI_USER_OCID }}
+          OCI_TENANCY_OCID: ${{ secrets.OCI_TENANCY_OCID }}
+          OCI_FINGERPRINT: ${{ secrets.OCI_FINGERPRINT }}
+          OCI_PRIVATE_KEY_PEM: ${{ secrets.OCI_PRIVATE_KEY_PEM }}
+          SSH_PUBLIC_KEY: ${{ secrets.SSH_PUBLIC_KEY }}
+          # Optional secrets: leave unset if unused.
+          OCI_COMPARTMENT_OCID: ${{ secrets.OCI_COMPARTMENT_OCID }}
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          SMTP_USERNAME: ${{ secrets.SMTP_USERNAME }}
+          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+          EMAIL_FROM: ${{ secrets.EMAIL_FROM }}
+          EMAIL_TO: ${{ secrets.EMAIL_TO }}
+        run: |
+          if [ "${{ inputs.dry_run }}" = "true" ]; then
+            python oracle_a1_sniper.py --dry-run
+          else
+            python oracle_a1_sniper.py
+          fi
