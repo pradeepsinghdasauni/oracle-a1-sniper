@@ -3,7 +3,7 @@
 
 Tries to create exactly one instance:
   linux-vm, VM.Standard.A1.Flex, 2 OCPU / 12 GB (Always Free),
-  Canonical Ubuntu 24.04 Minimal aarch64, 50 GB boot volume,
+  Canonical Ubuntu 24.04 Minimal aarch64, 200 GB boot volume,
   Mumbai (ap-mumbai-1) AD-1, existing subnet "linux-vm-subnet",
   public IPv4, SSH public key from env.
 
@@ -36,7 +36,7 @@ INSTANCE_NAME = "linux-vm"
 SHAPE = "VM.Standard.A1.Flex"
 OCPUS = 2
 MEMORY_GBS = 12
-BOOT_VOLUME_GBS = 50
+BOOT_VOLUME_GBS = 200
 REGION = "ap-mumbai-1"
 VCN_NAME = "windows-pc-vcn"
 SUBNET_NAME = "linux-vm-subnet"
