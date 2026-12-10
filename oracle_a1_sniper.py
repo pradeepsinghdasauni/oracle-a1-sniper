@@ -92,10 +92,27 @@ def env_int(name, default):
 
 
 def normalize_pem(raw):
-    """Accept a PEM pasted with real newlines or literal \\n escapes."""
+    """Accept a PEM pasted with real newlines or literal \\n escapes.
+
+    Also tolerate a paste that lost its BEGIN/END lines: if what remains
+    is only base64 body lines, re-wrap it as a PRIVATE KEY PEM. Anything
+    else is returned unchanged so validation can reject it clearly.
+    """
     pem = raw.strip()
     if "\\n" in pem and "\n" not in pem:
         pem = pem.replace("\\n", "\n")
+    if "-----BEGIN" in pem:
+        return pem
+    body = "".join(
+        line.strip() for line in pem.splitlines()
+        if re.fullmatch(r"[A-Za-z0-9+/=]+", line.strip() or " ")
+        and line.strip()
+    )
+    # A real RSA private-key body is well over 1000 base64 chars.
+    if len(body) >= 1000 and len(body) % 4 == 0:
+        lines = [body[i:i + 64] for i in range(0, len(body), 64)]
+        return ("-----BEGIN PRIVATE KEY-----\n" + "\n".join(lines)
+                + "\n-----END PRIVATE KEY-----\n")
     return pem
 
 
