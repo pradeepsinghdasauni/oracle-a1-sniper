@@ -1,0 +1,14 @@
+# Secrets — never commit these. The Oracle private key goes ONLY into
+# a GitHub Actions secret (OCI_PRIVATE_KEY_PEM), never into this repo.
+*.pem
+*.key
+.env
+.env.*
+oci_config
+.oci/
+
+# Local run artifacts
+INSTANCE_CREATED.txt
+__pycache__/
+*.pyc
+.venv/
