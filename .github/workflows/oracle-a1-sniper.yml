@@ -6,7 +6,7 @@ name: Oracle A1 Sniper
 # a few minutes late at busy times; that is expected and harmless.
 "on":
   schedule:
-    - cron: "*/5 * * * *"
+    - cron: "4,19,34,49 * * * *"
   workflow_dispatch:
     inputs:
       dry_run:
