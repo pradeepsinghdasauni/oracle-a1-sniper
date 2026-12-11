@@ -88,9 +88,9 @@ jobs:
       # and if an earlier step failed (implicit success() check), so
       # a broken credential stops the chain instead of looping fast.
       - name: Chain next run
-      if: ${{ inputs.dry_run != true && hashFiles('INSTANCE_CREATED.txt') == '' }}
-      env:
-        GH_TOKEN: ${{ github.token }}
-      run: |
-        echo "No instance yet; dispatching the next sniper run."
-        gh workflow run oracle-a1-sniper.yml --repo "$GITHUB_REPOSITORY" --ref main -f dry_run=false
+        if: ${{ inputs.dry_run != true && hashFiles('INSTANCE_CREATED.txt') == '' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          echo "No instance yet; dispatching the next sniper run."
+          gh workflow run oracle-a1-sniper.yml --repo "$GITHUB_REPOSITORY" --ref main -f dry_run=false
