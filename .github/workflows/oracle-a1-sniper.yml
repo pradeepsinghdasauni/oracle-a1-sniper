@@ -22,6 +22,7 @@ concurrency:
 permissions:
   contents: read
   issues: write
+  actions: write
 
 jobs:
   snipe:
@@ -81,3 +82,15 @@ jobs:
           gh issue create --repo "$GITHUB_REPOSITORY" \
             --title "Oracle A1 created: linux-vm is RUNNING" \
             --body "@pradeepsinghdasauni Your Oracle Always Free A1 instance linux-vm is RUNNING in Mumbai (ap-mumbai-1). The public IP is in the Actions run log and the Oracle console; it is not posted here because this repo is public. Run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID Next steps: SSH in from your MacBook terminal, then disable this workflow (Actions > Oracle A1 Sniper > ... > Disable workflow)."
+      # Self-chain: GitHub schedule events never fired for this repo,
+      # so each clean run dispatches its successor. Skipped on dry
+      # runs, after the instance is created (marker file present),
+      # and if an earlier step failed (implicit success() check), so
+      # a broken credential stops the chain instead of looping fast.
+      - name: Chain next run
+      if: ${{ inputs.dry_run != true && hashFiles('INSTANCE_CREATED.txt') == '' }}
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        echo "No instance yet; dispatching the next sniper run."
+        gh workflow run oracle-a1-sniper.yml --repo "$GITHUB_REPOSITORY" --ref main -f dry_run=false
